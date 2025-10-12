@@ -41,12 +41,21 @@ A powerful document-processing agent that can read various document types (PDF, 
 - `POST /api/clear` - Clear conversation history
 
 ## Recent Changes (October 12, 2025)
-- Initial project setup
-- Implemented document parsing for PDF, DOCX, TXT, MD formats
-- Created voice processing with STT and TTS capabilities
-- Built AI agent with contextual document understanding
-- Developed web interface with file upload and chat functionality
-- Integrated Replit AI Integrations for OpenAI access
+- Initial project setup with complete document agent system
+- Implemented document parsing for PDF, DOCX, TXT, MD formats using PyMuPDF and python-docx
+- Created voice processing with full STT and TTS capabilities:
+  - MediaRecorder API for browser-based voice recording
+  - Pydub + ffmpeg for WebM to WAV conversion
+  - Google Speech Recognition for transcription
+  - pyttsx3 for text-to-speech (with graceful fallback)
+- Built AI agent with contextual document understanding and smart truncation (8K char limit)
+- Developed modern web interface with:
+  - Drag-and-drop file upload
+  - Three functionality modes (Sales, Support, General)
+  - Text and voice chat capabilities
+  - Real-time status updates
+- Integrated Replit AI Integrations for OpenAI GPT-4o-mini access
+- Added robust error handling and automatic cleanup of temporary files
 
 ## Environment Variables
 - `AI_INTEGRATIONS_OPENAI_API_KEY` - Managed by Replit AI Integrations
