@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Agent - Sales & Support Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background: #f0f3ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .upload-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .upload-btn:hover {
+            background: #5568d3;
+        }
+
+        .file-list {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .functionality-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .func-btn {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .func-btn:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .func-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            max-height: 450px;
+            padding: 10px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.assistant {
+            background: #f0f3ff;
+            color: #333;
+        }
+
+        .message.system {
+            background: #fff3cd;
+            color: #856404;
+            text-align: center;
+            margin: 10px auto;
+            max-width: 100%;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        .input-area input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .send-btn, .voice-btn, .clear-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .send-btn:hover {
+            background: #5568d3;
+        }
+
+        .voice-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .voice-btn:hover {
+            background: #218838;
+        }
+
+        .voice-btn.recording {
+            background: #dc3545;
+            animation: pulse 1s infinite;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #5a6268;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .status {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Document Agent</h1>
+            <p>Upload documents and interact via voice or text for sales, support, and more</p>
+        </div>
+
+        <div class="content">
+            <div class="sidebar">
+                <div class="section">
+                    <h3>📁 Upload Documents</h3>
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" multiple>
+                        <p>📤 Click to upload</p>
+                        <p style="font-size: 0.85em; opacity: 0.7; margin-top: 5px;">PDF, DOCX, TXT, MD</p>
+                    </div>
+                    <div id="fileList" class="file-list"></div>
+                </div>
+
+                <div class="section">
+                    <h3>⚙️ Functionality</h3>
+                    <div class="functionality-selector">
+                        <button class="func-btn" data-func="sales">💼 Sales Call</button>
+                        <button class="func-btn" data-func="support">🛠️ Support</button>
+                        <button class="func-btn active" data-func="general">💬 General</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <button class="clear-btn" onclick="clearConversation()" style="width: 100%;">🗑️ Clear Chat</button>
+                </div>
+            </div>
+
+            <div class="chat-area">
+                <div id="status"></div>
+                <div id="messages" class="messages"></div>
+                <div class="input-area">
+                    <input type="text" id="messageInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                    <button class="send-btn" onclick="sendMessage()">Send</button>
+                    <button class="voice-btn" onclick="toggleVoice()">🎤 Voice</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFunctionality = 'general';
+        let isRecording = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+
+        document.getElementById('fileInput').addEventListener('change', async (e) => {
+            const files = e.target.files;
+            for (let file of files) {
+                await uploadFile(file);
+            }
+        });
+
+        document.querySelectorAll('.func-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                document.querySelectorAll('.func-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFunctionality = btn.dataset.func;
+                
+                const response = await fetch('/api/set-functionality', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ functionality: currentFunctionality })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    showStatus(`Switched to ${currentFunctionality} mode`, 'success');
+                }
+            });
+        });
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                showStatus('Uploading document...', 'info');
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    const fileList = document.getElementById('fileList');
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `<strong>${data.filename}</strong> (${data.format})<br><small>${data.preview}</small>`;
+                    fileList.appendChild(fileItem);
+                    showStatus('Document uploaded successfully!', 'success');
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Upload failed: ' + error.message, 'error');
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    addMessage(data.response, 'assistant');
+                    await speakResponse(data.response);
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            }
+        }
+
+        function addMessage(text, type) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = text;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        async function speakResponse(text) {
+            try {
+                const response = await fetch('/api/text-to-voice', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+
+                const data = await response.json();
+                if (data.success && data.audio_url) {
+                    const audio = new Audio(data.audio_url);
+                    audio.play().catch(e => console.log('Audio playback failed:', e));
+                }
+            } catch (error) {
+                console.log('TTS failed:', error);
+            }
+        }
+
+        async function toggleVoice() {
+            if (isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                document.querySelector('.voice-btn').classList.remove('recording');
+                document.querySelector('.voice-btn').textContent = '🎤 Voice';
+            } else {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        await processVoiceInput(audioBlob);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    document.querySelector('.voice-btn').classList.add('recording');
+                    document.querySelector('.voice-btn').textContent = '⏹️ Stop';
+                    showStatus('Recording... Click Stop when done', 'info');
+                } catch (error) {
+                    showStatus('Microphone access denied. Please enable microphone permissions.', 'error');
+                }
+            }
+        }
+
+        async function processVoiceInput(audioBlob) {
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'recording.wav');
+
+            try {
+                showStatus('Processing voice input...', 'info');
+                const response = await fetch('/api/voice-to-text', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success && data.text) {
+                    document.getElementById('messageInput').value = data.text;
+                    showStatus('Voice recognized: "' + data.text + '"', 'success');
+                    setTimeout(() => sendMessage(), 500);
+                } else {
+                    showStatus(data.error || 'Could not recognize speech', 'error');
+                }
+            } catch (error) {
+                showStatus('Voice processing failed: ' + error.message, 'error');
+            }
+        }
+
+        async function clearConversation() {
+            try {
+                const response = await fetch('/api/clear', { method: 'POST' });
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('messages').innerHTML = '';
+                    document.getElementById('fileList').innerHTML = '';
+                    showStatus('Conversation cleared!', 'success');
+                }
+            } catch (error) {
+                showStatus('Error clearing conversation', 'error');
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+            setTimeout(() => {
+                statusDiv.className = '';
+                statusDiv.textContent = '';
+            }, 3000);
+        }
+
+        addMessage('Welcome! Upload documents and select a functionality to get started.', 'system');
+    </script>
+</body>
+</html>
