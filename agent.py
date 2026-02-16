@@ -5,9 +5,10 @@ from typing import List, Dict, Optional
 
 class DocumentAgent:
     def __init__(self):
+        # Configure for local Ollama DeepSeek-R1
         self.client = OpenAI(
-            api_key=os.environ.get('AI_INTEGRATIONS_OPENAI_API_KEY'),
-            base_url=os.environ.get('AI_INTEGRATIONS_OPENAI_BASE_URL')
+            api_key=os.environ.get('AI_INTEGRATIONS_OPENAI_API_KEY', 'ollama'),  # Ollama doesn't require API key
+            base_url=os.environ.get('AI_INTEGRATIONS_OPENAI_BASE_URL', 'http://localhost:11434/v1')
         )
         self.conversation_history = []
         self.documents_context = []
@@ -90,7 +91,7 @@ class DocumentAgent:
             ] + self.conversation_history
             
             response = self.client.chat.completions.create(
-                model='gpt-4o-mini',
+                model='deepseek-r1',
                 messages=messages,
                 temperature=0.7,
                 max_tokens=1000
